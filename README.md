@@ -71,12 +71,32 @@ Variables necesarias:
 
 ## Capturas
 
-| Formulario de alta | Registro de asistencia | Asistente (socio) | Aprobación del dueño |
-|---|---|---|---|
-| ![Alta](capturas/alta.png) | ![Asistencia](capturas/asistencia.png) | ![Asistente](capturas/asistente-socio.png) | ![Aprobación](capturas/aprobacion-dueno.png) |
+> Todos los datos que aparecen en las capturas (nombres, DNI, teléfonos, fechas) son **inventados**, de prueba.
 
-<!-- Agregá las imágenes en capturas/. Antes de subirlas, revisá que no muestren DNI, fechas de nacimiento, teléfonos ni nombres reales de alumnos. -->
+### Flujos en n8n
+
+**Alta de alumnos:** valida si el DNI ya existe; si no, lo agrega a la planilla y avisa por email.
+
+![Flujo de alta de alumnos](capturas/flujo-alta-alumnos.png)
+
+**Asistencia:** normaliza la fecha, busca al alumno, aplica la lógica de regalo, descuenta la clase y registra la asistencia.
+
+![Flujo de asistencia](capturas/flujo-asistencia.png)
+
+### Planilla de alumnos (Google Sheets)
+
+![Planilla de alumnos](capturas/planilla-alumnos.png)
+
+### Asistente por Telegram
+
+| Inicio y verificación | Consultas del socio | Aprobación del dueño |
+|---|---|---|
+| ![Inicio](capturas/asistente-inicio.jpg) | ![Verificación y consultas](capturas/asistente-verificacion.jpg) | ![Aprobación](capturas/asistente-aprobacion-dueno.jpg) |
+
+Conversación completa, incluida la derivación al dueño:
+
+<img src="capturas/asistente-conversacion.jpg" alt="Conversación completa con el asistente" width="300">
 
 ## Privacidad
 
-Este repositorio no contiene credenciales, IDs de planillas, URLs de webhooks reales ni datos de alumnos. Todos los valores sensibles se reemplazaron por placeholders.
+Este repositorio no contiene credenciales, IDs de planillas, URLs de webhooks reales ni datos de alumnos reales. Todos los valores sensibles se reemplazaron por placeholders y los datos de las capturas son de prueba.
