@@ -1,0 +1,298 @@
+{
+  "name": "Reporte Semanal Gimnasio",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6637d368-faed-5d0b-9daf-c4b88353d7e4",
+      "name": "Every Monday 9:00"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7f21d47f-2f27-51d1-9ed4-8c434df429f4",
+              "name": "gym_name",
+              "value": "Gimnasio Demo",
+              "type": "string"
+            },
+            {
+              "id": "51fe4d00-61c0-5bf5-a083-6e509f56ff02",
+              "name": "model",
+              "value": "gemini-2.5-flash",
+              "type": "string"
+            },
+            {
+              "id": "26136957-34b2-5936-b3f9-827b9064c4ee",
+              "name": "owner_chat_id",
+              "value": "[CHAT_ID_DUENO]",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "id": "1d487eb7-97c0-5098-acc0-76b89fdb6009",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "[ID_PLANILLA]",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Alumnos",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        520,
+        0
+      ],
+      "id": "8aa26098-13a1-5c0e-8e6b-40b05abf8a9b",
+      "name": "Read Alumnos",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "[ID_PLANILLA]",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Asistencia",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        780,
+        0
+      ],
+      "id": "8001378e-bfcb-5866-83ec-c164b3c1d9c7",
+      "name": "Read Asistencia",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "[ID_PLANILLA]",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Consultas",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "0d914a89-a57e-5ff9-9c06-d9a8ae0cbe33",
+      "name": "Read Consultas",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Weekly numbers are computed here (deterministic). The model only gets aggregates, never names.\nconst cfg = $('Config').first().json;\nconst alumnos = $('Read Alumnos').all().map((i) => i.json).filter((a) => a.dni);\nconst asist = $('Read Asistencia').all().map((i) => i.json).filter((a) => a.dni);\nconst consultas = $('Read Consultas').all().map((i) => i.json).filter((c) => c.fecha);\n\nconst tz = 'America/Argentina/Buenos_Aires';\nconst now = new Date(new Date().toLocaleString('en-US', { timeZone: tz }));\nconst today = new Date(now.getFullYear(), now.getMonth(), now.getDate());\nconst weekAgo = new Date(today.getTime() - 7 * 86400000);\n\nconst parseDate = (s) => {\n  const m = String(s || '').match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})(?:[ ,]+(\\d{1,2}):(\\d{2}))?/);\n  return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : null;\n};\nconst DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];\nconst top = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1])[0];\n\n// Attendance in the last 7 days\nconst week = asist\n  .map((a) => ({ ...a, d: parseDate(a['fecha y hora']) }))\n  .filter((a) => a.d && a.d >= weekAgo && a.d < new Date(today.getTime() + 86400000));\nconst byDay = {}; const byHour = {};\nfor (const a of week) {\n  const k = DAYS[a.d.getDay()]; byDay[k] = (byDay[k] || 0) + 1;\n  const h = String(a.d.getHours()).padStart(2, '0') + ' hs'; byHour[h] = (byHour[h] || 0) + 1;\n}\nconst uniqueMembers = new Set(week.map((a) => String(a.dni))).size;\n\n// Memberships\nconst expiring = []; const lowClasses = [];\nfor (const a of alumnos) {\n  const v = parseDate(a.fecha_vencimiento);\n  const dias = v ? Math.round((v - today) / 86400000) : null;\n  const name = `${a.nombre || ''} ${a.apellido || ''}`.trim();\n  if (dias !== null && dias >= 0 && dias <= 7) expiring.push({ name, dias });\n  const c = Number(a.clases_restantes);\n  if (a.clases_restantes !== '' && a.clases_restantes != null && !isNaN(c) && c <= 2) lowClasses.push({ name, c });\n}\nexpiring.sort((a, b) => a.dias - b.dias);\n\n// Questions in the last 7 days\nconst q = consultas.map((c) => ({ ...c, d: parseDate(c.fecha) })).filter((c) => c.d && c.d >= weekAgo);\nconst count = (st) => q.filter((c) => c.estado === st).length;\nconst byIntent = {};\nfor (const c of q) byIntent[c.intent || 'otro'] = (byIntent[c.intent || 'otro'] || 0) + 1;\n\nconst stats = {\n  asistencias: week.length,\n  socios_distintos: uniqueMembers,\n  socios_totales: alumnos.length,\n  dia_pico: top(byDay) ? top(byDay)[0] : null,\n  hora_pico: top(byHour) ? top(byHour)[0] : null,\n  planes_por_vencer_7d: expiring.length,\n  socios_con_pocas_clases: lowClasses.length,\n  consultas: q.length,\n  consultas_auto: count('RESPONDIDA_AUTO'),\n  consultas_derivadas: count('PENDIENTE_DUENO'), // one PENDIENTE row is logged per question sent to the owner\n  consultas_por_tema: byIntent,\n};\n\nconst list = (arr, f) => (arr.length ? arr.map(f).join(', ') : 'ninguno');\nconst details = [\n  `• Asistencias: ${stats.asistencias} (${stats.socios_distintos} socios distintos de ${stats.socios_totales})`,\n  `• Día más concurrido: ${stats.dia_pico || 'sin datos'} · Horario pico: ${stats.hora_pico || 'sin datos'}`,\n  `• Planes que vencen en 7 días: ${list(expiring, (e) => `${e.name} (${e.dias === 0 ? 'hoy' : e.dias + ' d'})`)}`,\n  `• Con 2 clases o menos: ${list(lowClasses, (e) => `${e.name} (${e.c})`)}`,\n  `• Consultas al asistente: ${stats.consultas} (${stats.consultas_auto} respondidas solas, ${stats.consultas_derivadas} derivadas al dueño)`,\n].join('\\n');\n\nconst prompt = `Sos el asistente de ${cfg.gym_name}. Con estos números de la semana (no tenés nombres, solo totales), escribí para el dueño un resumen de 2 o 3 oraciones en español rioplatense, claro y directo, con una sugerencia concreta si los números la justifican. No inventes datos ni números que no estén acá. Sin markdown.\\n${JSON.stringify(stats)}`;\n\nreturn [{ json: {\n  details,\n  stats,\n  gemini_body: {\n    contents: [{ role: 'user', parts: [{ text: prompt }] }],\n    generationConfig: { temperature: 0.3, maxOutputTokens: 300 },\n  },\n} }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "id": "bd70c25d-832a-5cf6-9942-310f3d482764",
+      "name": "Build Stats"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Config').first().json.model }}:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.gemini_body) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        0
+      ],
+      "id": "ce01f664-01e3-5441-a4da-58bd8ed8de3e",
+      "name": "Gemini Summary",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Uses the model's summary when available; otherwise the numbers alone are still sent.\nconst cfg = $('Config').first().json;\nconst s = $('Build Stats').first().json;\nconst r = $input.first().json || {};\nlet summary = '';\ntry {\n  const t = r.candidates?.[0]?.content?.parts?.[0]?.text;\n  if (typeof t === 'string') summary = t.trim().slice(0, 600);\n} catch (e) { /* no summary */ }\nconst text = `📊 Resumen semanal — ${cfg.gym_name}\\n\\n${summary ? summary + '\\n\\n' : ''}${s.details}`;\nreturn [{ json: { text } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        0
+      ],
+      "id": "4858619e-5426-5f25-98e5-d7362b3144e5",
+      "name": "Compose"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.owner_chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        0
+      ],
+      "id": "5a0a39ff-2df4-5f12-badf-f59084fff24e",
+      "name": "Send to Owner"
+    }
+  ],
+  "connections": {
+    "Every Monday 9:00": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Read Alumnos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Alumnos": {
+      "main": [
+        [
+          {
+            "node": "Read Asistencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Asistencia": {
+      "main": [
+        [
+          {
+            "node": "Read Consultas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Consultas": {
+      "main": [
+        [
+          {
+            "node": "Build Stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Stats": {
+      "main": [
+        [
+          {
+            "node": "Gemini Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Summary": {
+      "main": [
+        [
+          {
+            "node": "Compose",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose": {
+      "main": [
+        [
+          {
+            "node": "Send to Owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "pinData": {}
+}

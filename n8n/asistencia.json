@@ -1,0 +1,522 @@
+{
+  "name": "Asistencia Gimnasio",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Asistencia",
+        "formDescription": "Registra tu asistencia.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Ingresa tu DNI",
+              "fieldType": "number",
+              "fieldName": "dni",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "buttonLabel": "Registrarme"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        48,
+        144
+      ],
+      "id": "89c673e3-1a48-477f-8a04-763374a9283f",
+      "name": "Formulario Asistencia",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Acceso Denegado",
+        "completionMessage": "<h1>Atención</h1>\n<p>No pudimos validar tu acceso. Puede ser que tu plan haya vencido o no te queden clases.</p>\n<p><b>Por favor, consulta en recepción.</b></p>\n<br>\n<a href=\"[URL_N8N]/form/[ID_FORMULARIO_ASISTENCIA]\" style=\"display:inline-block;background:#ff6d5a;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:bold;\">⬅ Volver al inicio</a>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1296,
+        272
+      ],
+      "id": "84f209a7-c6fa-4c0c-9534-8ede7cf2851f",
+      "name": "Acceso Denegado",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "=¡Bienvenido, {{ $node[\"Obtiene Alumno\"].json[\"nombre\"] }}!",
+        "completionMessage": "=<p>{{ $node[\"Logica de Regalo\"].json.clases_actualizadas === 2 ? \"¡FELICIDADES! 🎁 Ganaste 2 clases de regalo.\" : \"Asistencia registrada. Te quedan \" + $node[\"Logica de Regalo\"].json.clases_actualizadas + \" clases.\" }}</p>\n<br>\n<a href=\"[URL_N8N]/form/[ID_FORMULARIO_ASISTENCIA]\" style=\"display:inline-block;background:#ff6d5a;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:bold;\">⬅ Volver al inicio</a>",
+        "limitWaitTime": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1504,
+        32
+      ],
+      "id": "7551b1ca-f987-4a35-89b2-813a01f3c4c9",
+      "name": "Registro Exitoso"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "[ID_PLANILLA]",
+          "mode": "id",
+          "cachedResultName": "DB gimnasio"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Alumnos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "clases_restantes": "={{ $('Logica de Regalo').item.json.clases_actualizadas }}",
+            "dni": "={{ $json.dni }}",
+            "regalo_entregado": "={{ $json.regalo_entregado }}"
+          },
+          "matchingColumns": [
+            "dni"
+          ],
+          "schema": [
+            {
+              "id": "dni",
+              "displayName": "dni",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "apellido",
+              "displayName": "apellido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "tipo_plan",
+              "displayName": "tipo_plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_pago",
+              "displayName": "fecha_pago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_inicio",
+              "displayName": "fecha_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_vencimiento",
+              "displayName": "fecha_vencimiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "clases_restantes",
+              "displayName": "clases_restantes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "regalo_entregado",
+              "displayName": "regalo_entregado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        32
+      ],
+      "id": "e597e547-563f-4eed-abfd-bcafbbdbf318",
+      "name": "Descuenta Clase Faltante"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "[ID_PLANILLA]",
+          "mode": "id",
+          "cachedResultName": "DB gimnasio"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Asistencia",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha y hora": "={{ $node[\"Codigo\"].json.fecha_hora_completa }}",
+            "dni": "={{ $node[\"Codigo\"].json.dni }}",
+            "nombre": "={{ $('Es alumno?').item.json.nombre }}",
+            "apellido": "={{ $('Es alumno?').item.json.apellido }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha y hora",
+              "displayName": "fecha y hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "dni",
+              "displayName": "dni",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "apellido",
+              "displayName": "apellido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1296,
+        32
+      ],
+      "id": "51a8ce02-3310-460c-be48-9c0e872649b5",
+      "name": "Registra Asistencia"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "[ID_PLANILLA]",
+          "mode": "id",
+          "cachedResultName": "DB gimnasio"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Alumnos"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "dni",
+              "lookupValue": "={{ $json.dni }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        144
+      ],
+      "id": "5f35dc66-6a20-4416-9b2c-28f7bda6f2a8",
+      "name": "Obtiene Alumno",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6c1af97a-b7c4-4989-922f-79903bcd8765",
+              "leftValue": "={{ $('Formulario Asistencia').item.json.dni }}",
+              "rightValue": "={{ $json.dni }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "7a0db479-4ccd-46b6-b46d-3df2d7eeaf6a",
+              "leftValue": "={{ $json.clases_restantes }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "f607944b-a138-4555-a169-08337f2f011c",
+              "leftValue": "={{ $node[\"Codigo\"].json.fecha_ms }}",
+              "rightValue": "={{ DateTime.fromFormat($json.fecha_vencimiento, 'd/M/yyyy').toMillis() }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        848,
+        144
+      ],
+      "id": "bfabf49c-0390-4c5b-8fea-d3d787c5e134",
+      "name": "Es alumno?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst fecha = new Date(input.submittedAt);\n\n// zona horaria de Argentina \nconst opciones = { \n  timeZone: 'America/Buenos_Aires', \n  year: 'numeric', \n  month: '2-digit', \n  day: '2-digit', \n  hour: '2-digit', \n  minute: '2-digit', \n  hour12: false \n};\n\nconst fechaArgentina = fecha.toLocaleString('es-AR', opciones);\n\n// fechaArgentina devuelve algo como \"23/04/2026, 21:30\"\nconst partes = fechaArgentina.split(', ');\nconst fechaLimpia = partes[0];\nconst horaLimpia = partes[1];\n\nreturn {\n  dni: input.dni,\n  fecha_asistencia: fechaLimpia,\n  hora_asistencia: horaLimpia,\n  fecha_hora_completa: `${fechaLimpia} ${horaLimpia}`,\n  fecha_ms: fecha.getTime()\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        144
+      ],
+      "id": "2b584f94-ed24-4492-a2d8-99ad8167551a",
+      "name": "Codigo"
+    },
+    {
+      "parameters": {
+        "jsCode": "const alumno = $input.first().json;\nlet clasesActuales = parseInt(alumno.clases_restantes);\nlet regaloEntregado = alumno.regalo_entregado === \"SI\"; // Asumimos \"SI\" si ya se dio\nlet nuevasClases;\nlet mensaje = \"Asistencia registrada.\";\n\n// Lógica: Solo si quedan 1 y NO se ha entregado el regalo este mes\nif (clasesActuales === 1 && !regaloEntregado) {\n    nuevasClases = 2; // Regalo\n    mensaje = \"¡Felicidades! Ganaste 2 clases de regalo.\";\n    regaloEntregado = true; // Marcamos como entregado\n} else {\n    nuevasClases = clasesActuales - 1;\n}\n\nreturn {\n  ...alumno,\n  clases_actualizadas: nuevasClases,\n  mensaje_regalo: mensaje,\n  regalo_entregado: regaloEntregado ? \"SI\" : \"NO\" // Lo guardaremos así en Sheets\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        144
+      ],
+      "id": "ecb7c0b2-a961-47c5-9c85-5a44e74d5bb4",
+      "name": "Logica de Regalo"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulario Asistencia": {
+      "main": [
+        [
+          {
+            "node": "Codigo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descuenta Clase Faltante": {
+      "main": [
+        [
+          {
+            "node": "Registra Asistencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registra Asistencia": {
+      "main": [
+        [
+          {
+            "node": "Registro Exitoso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtiene Alumno": {
+      "main": [
+        [
+          {
+            "node": "Logica de Regalo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es alumno?": {
+      "main": [
+        [
+          {
+            "node": "Descuenta Clase Faltante",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Acceso Denegado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Codigo": {
+      "main": [
+        [
+          {
+            "node": "Obtiene Alumno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Logica de Regalo": {
+      "main": [
+        [
+          {
+            "node": "Es alumno?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  }
+}

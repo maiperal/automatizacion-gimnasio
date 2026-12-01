@@ -1,0 +1,408 @@
+{
+  "name": "Alta de Alumnos",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Registro de Alumnos",
+        "formDescription": "¡Hola! Estamos muy emocionados de que te sumes a nuestra comunidad. Para que podamos empezar a entrenar juntos y darte el mejor seguimiento, por favor completá tus datos en este formulario. Solo te tomará un par de minutos. ¡Te esperamos!💪",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "DNI",
+              "fieldType": "number",
+              "fieldName": "dni",
+              "placeholder": "Ej. 12345678",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Nombre",
+              "fieldName": "nombre",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Apellido",
+              "fieldName": "apellido",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Telefono",
+              "fieldType": "number",
+              "fieldName": "telefono",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Fecha de Nacimiento",
+              "fieldType": "date",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Registrarme"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -688,
+        384
+      ],
+      "id": "a481247f-6a52-498f-96f7-ae6704f2cbf7",
+      "name": "Formulario de Alta"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "[ID_PLANILLA]",
+          "mode": "id",
+          "cachedResultName": "DB gimnasio"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Alumnos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "dni": "={{ $('Formulario de Alta').item.json.dni }}",
+            "nombre": "={{ $('Formulario de Alta').item.json.nombre }}",
+            "apellido": "={{ $('Formulario de Alta').item.json.apellido }}",
+            "telefono": "={{ $('Formulario de Alta').item.json.telefono }}",
+            "estado": "ACTIVO",
+            "fecha_nacimiento": "={{ $('Formulario de Alta').item.json['Fecha de Nacimiento'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "dni",
+              "displayName": "dni",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "apellido",
+              "displayName": "apellido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha_nacimiento",
+              "displayName": "fecha_nacimiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ficha_id",
+              "displayName": "ficha_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "tipo_plan",
+              "displayName": "tipo_plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_pago",
+              "displayName": "fecha_pago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_inicio",
+              "displayName": "fecha_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_vencimiento",
+              "displayName": "fecha_vencimiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "clases_restantes",
+              "displayName": "clases_restantes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "regalo_entregado",
+              "displayName": "regalo_entregado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -64,
+        480
+      ],
+      "id": "c59780d2-2fc5-492a-8695-89fc2f9acb79",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "[ID_PLANILLA]",
+          "mode": "id",
+          "cachedResultName": "DB gimnasio"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Alumnos"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "dni",
+              "lookupValue": "={{ $json.dni }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -480,
+        384
+      ],
+      "id": "92c83cc5-8974-46bd-8571-92668daa353c",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5a49c293-fed4-4942-a5fe-f7a440ea55bc",
+              "leftValue": "={{ $('Formulario de Alta').item.json.dni }}",
+              "rightValue": "={{ $json.dni }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        384
+      ],
+      "id": "577ff1d1-0aa0-4a60-bd24-3e64c197394b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "¡Ya sos parte del equipo!",
+        "completionMessage": "Ya tenés un registro activo en [NOMBRE_GIMNASIO] 😊 Si necesitás actualizar algún dato o tenés alguna consulta, acercate a recepción y con gusto te ayudamos.💪",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        -64,
+        288
+      ],
+      "id": "fe6635c4-5f89-4f7a-9af7-fe37f8b1c2c1",
+      "name": "Alumno Existente"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Registro Exitoso 😊",
+        "completionMessage": "¡Bienvenido/a a la familia! 🎉 Ya sos parte de [NOMBRE_GIMNASIO]. Estamos emocionados de acompañarte en este camino. Seguinos en Instagram como [INSTAGRAM_GIMNASIO] para estar al tanto de novedades, tips y mucho más. ¡Nos vemos en el gym! 🏋️",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        144,
+        480
+      ],
+      "id": "196c50ec-73b1-4dda-b0e2-fa5d872fc07a",
+      "name": "Form"
+    },
+    {
+      "parameters": {
+        "sendTo": "[EMAIL_NOTIFICACIONES]",
+        "subject": "=🔔 Nuevo Alumno Registrado: {{ $node[\"Formulario de Alta\"].json.nombre }} {{ $node[\"Formulario de Alta\"].json.apellido }}",
+        "message": "=Se ha registrado un nuevo alumno en el sistema:  - Nombre completo: {{ $node[\"Formulario de Alta\"].json.nombre }} {{ $node[\"Formulario de Alta\"].json.apellido }} - DNI: {{ $node[\"Formulario de Alta\"].json.dni }} - Teléfono: {{ $node[\"Formulario de Alta\"].json.telefono }}.  Por favor, recuerda ingresar al Google Sheets para asignar el Plan, la Fecha de Vencimiento y las Clases Iniciales para que el alumno pueda empezar a registrar sus asistencias.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        480
+      ],
+      "id": "9e32a6ea-56e0-4c7e-ae9c-d8a3ced6e456",
+      "name": "Send a message"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulario de Alta": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Alumno Existente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  }
+}

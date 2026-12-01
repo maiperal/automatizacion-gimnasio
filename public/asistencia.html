@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Asistencia</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f6f8;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: white;
+      padding: 32px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: 28px;
+      color: #222;
+    }
+
+    p {
+      margin-bottom: 24px;
+      color: #666;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px;
+      font-size: 20px;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      outline: none;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      background: #111;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      opacity: 0.95;
+    }
+
+    #mensaje {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      display: none;
+    }
+
+    .ok {
+      display: block;
+      background: #e8f7e8;
+      color: #1d6b1d;
+    }
+
+    .error {
+      display: block;
+      background: #fdeaea;
+      color: #9d1c1c;
+    }
+
+    .warning {
+      display: block;
+      background: #fff5df;
+      color: #8a5a00;
+    }
+
+    .loading {
+      display: block;
+      background: #eef3ff;
+      color: #234;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Registrar asistencia</h1>
+    <p>Ingresá tu DNI para marcar ingreso</p>
+
+    <input
+      type="text"
+      id="dni"
+      placeholder="Ej: 12345678"
+      inputmode="numeric"
+      maxlength="8"
+    />
+
+    <button id="btnConfirmar">Confirmar</button>
+
+    <div id="mensaje"></div>
+  </div>
+
+  <script>
+    const inputDni = document.getElementById("dni");
+    const btnConfirmar = document.getElementById("btnConfirmar");
+    const mensaje = document.getElementById("mensaje");
+
+    function mostrarMensaje(texto, tipo) {
+      mensaje.className = "";
+      mensaje.textContent = texto;
+      mensaje.classList.add(tipo);
+    }
+
+    function limpiarFormulario() {
+      inputDni.value = "";
+      inputDni.focus();
+    }
+
+    async function registrarAsistencia() {
+      const dni = inputDni.value.trim();
+
+      if (!/^\d{7,8}$/.test(dni)) {
+        mostrarMensaje("Ingresá un DNI válido de 7 u 8 números.", "error");
+        return;
+      }
+
+      mostrarMensaje("Procesando asistencia...", "loading");
+
+      try {
+        const response = await fetch("/api/asistencia", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ dni })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          if (data.status === "POR_VENCER") {
+            mostrarMensaje(data.message, "warning");
+          } else {
+            mostrarMensaje(data.message, "ok");
+          }
+        } else {
+          mostrarMensaje(data.message, "error");
+        }
+
+        limpiarFormulario();
+      } catch (error) {
+        mostrarMensaje("No se pudo conectar con el sistema.", "error");
+      }
+    }
+
+    btnConfirmar.addEventListener("click", registrarAsistencia);
+
+    inputDni.addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        registrarAsistencia();
+      }
+    });
+
+    inputDni.focus();
+  </script>
+</body>
+</html>

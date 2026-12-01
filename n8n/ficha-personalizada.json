@@ -1,0 +1,479 @@
+{
+  "name": "Personalizado",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Formulario Musculación Personalizado",
+        "formDescription": "¡Hola! Este formulario nos ayuda a conocerte mejor para diseñar el plan de entrenamiento ideal para vos. Completá cada pregunta con la mayor honestidad posible — cuanto más sepamos, mejor vamos a poder ayudarte a alcanzar tus objetivos. ¡Vamos con todo! 💥",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "DNI",
+              "fieldType": "number",
+              "placeholder": "Ej. 12345678",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Nombre ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Apellido",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Edad",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "¿Tienes alguna lesión o dolencia actual? ",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "¿Sufres de alguna enfermedad crónica o condición médica?",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "¿Tomas alguna medicación?",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Si"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Objetivo principal:",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Bajar de peso"
+                  },
+                  {
+                    "option": "Ganar masa muscular"
+                  },
+                  {
+                    "option": "Salud/Movilidad"
+                  },
+                  {
+                    "option": "Rendimiento deportivo"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Disponibilidad horaria:",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "2 días"
+                  },
+                  {
+                    "option": "3 días"
+                  },
+                  {
+                    "option": "4 días por semana"
+                  },
+                  {
+                    "option": "5 dias por semana"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Nivel de experiencia:",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Principiante (nunca entrené)"
+                  },
+                  {
+                    "option": "Intermedio (entreno a veces)"
+                  },
+                  {
+                    "option": "Avanzado (entreno siempre)"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "¿Realizas alguna otra actividad física?"
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Guardar"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "757ad5d2-f5d3-4a10-b583-83ab0a0c1f62",
+      "name": "Formulario de Anamnesis"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{nombre}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json['Nombre '] }}",
+              "matchCase": true
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{dni}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json.DNI + \"\" }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{apellido}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json.Apellido }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{edad}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json.Edad + \"\" }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{objetivos}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json['Objetivo principal:'] .join(\", \") }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{dias}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json['Disponibilidad horaria:'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{med}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json['¿Tomas alguna medicación?'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{dolencias}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json['¿Tienes alguna lesión o dolencia actual?'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{experiencia}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json['Nivel de experiencia:'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{enfermedad}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json['¿Sufres de alguna enfermedad crónica o condición médica?'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{actividades}}",
+              "replaceText": "={{ $('Formulario de Anamnesis').item.json['¿Realizas alguna otra actividad física?'] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "404897e2-7249-4329-9a2c-97ca2077e644",
+      "name": "Documento con informacion del alumno",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "[ID_PLANILLA]",
+          "mode": "id",
+          "cachedResultName": "DB gimnasio"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Alumnos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "dni": "={{ $('Formulario de Anamnesis').item.json.DNI }}",
+            "ficha_id": "==HYPERLINK(\"https://docs.google.com/document/d/{{ $json.documentId }}\"; \"Ver Ficha\")"
+          },
+          "matchingColumns": [
+            "dni"
+          ],
+          "schema": [
+            {
+              "id": "dni",
+              "displayName": "dni",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "apellido",
+              "displayName": "apellido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_nacimiento",
+              "displayName": "fecha_nacimiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ficha_id",
+              "displayName": "ficha_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tipo_plan",
+              "displayName": "tipo_plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_pago",
+              "displayName": "fecha_pago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_inicio",
+              "displayName": "fecha_inicio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "fecha_vencimiento",
+              "displayName": "fecha_vencimiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "clases_restantes",
+              "displayName": "clases_restantes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "regalo_entregado",
+              "displayName": "regalo_entregado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        0
+      ],
+      "id": "0acb5c0c-5dd5-40fd-8951-41b9697d38b8",
+      "name": "Linkear al sheet",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "[ID_PLANTILLA_DOC]",
+          "mode": "id"
+        },
+        "name": "={{ $json['Nombre '] }} {{ $json.Apellido }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "88a19571-7d6a-4216-a3a1-48a4e5fa7140",
+      "name": "Guardar en docs"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "¡Gracias por completar tu ficha! 💪",
+        "completionMessage": "Recibimos toda tu información correctamente. Tu profe ya puede ver tus datos para diseñar el plan perfecto para vos. ¡El cambio empieza hoy! 🔥\n\nSeguinos en Instagram: [INSTAGRAM_GIMNASIO]",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        864,
+        0
+      ],
+      "id": "594f7ca5-b379-4259-b7bb-caa3f5f8fbc2",
+      "name": "Mensaje de agradecimiento"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulario de Anamnesis": {
+      "main": [
+        [
+          {
+            "node": "Guardar en docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Documento con informacion del alumno": {
+      "main": [
+        [
+          {
+            "node": "Linkear al sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Linkear al sheet": {
+      "main": [
+        [
+          {
+            "node": "Mensaje de agradecimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en docs": {
+      "main": [
+        [
+          {
+            "node": "Documento con informacion del alumno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje de agradecimiento": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  }
+}

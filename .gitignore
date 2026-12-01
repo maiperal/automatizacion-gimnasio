@@ -1,0 +1,33 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno y secretos (solo se sube .env.example)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.json.bak
+credentials*.json
+client_secret*.json
+service-account*.json
+token*.json
+
+# Exportaciones de n8n CON credenciales o datos reales
+*-con-credenciales.json
+n8n/backups/
+.n8n/
+
+# Datos de alumnos (planillas, asistencias, fichas)
+*.csv
+*.xlsx
+*.xls
+*.ods
+datos/
+exports/
+
+# Varios
+npm-debug.log*
+.DS_Store
+Thumbs.db
